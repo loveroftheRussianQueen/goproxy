@@ -41,18 +41,21 @@ func New(cfg Config, onChange OnChange) *Checker {
 	}
 }
 
-// Run blocks, probing all backends on cfg.Interval until ctx is cancelled.
-func (c *Checker) Run(ctx context.Context, backends []*backend.Backend) {
+// Run blocks, probing whatever backends() currently returns on cfg.Interval
+// until ctx is cancelled. Reading the backend list via a function (rather
+// than a fixed slice) lets hot config reloads take effect without
+// restarting the checker.
+func (c *Checker) Run(ctx context.Context, backends func() []*backend.Backend) {
 	ticker := time.NewTicker(c.cfg.Interval)
 	defer ticker.Stop()
 
-	c.probeAll(ctx, backends)
+	c.probeAll(ctx, backends())
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			c.probeAll(ctx, backends)
+			c.probeAll(ctx, backends())
 		}
 	}
 }
