@@ -29,7 +29,7 @@ type RoundRobin struct {
 	idx int
 }
 
-func NewRoundRobin() *RoundRobin { return &RoundRobin{} }
+func NewRoundRobin() *RoundRobin { return &RoundRobin{idx: -1} }
 
 func (r *RoundRobin) Next(backends []*backend.Backend) *backend.Backend {
 	alive := aliveOnly(backends)
